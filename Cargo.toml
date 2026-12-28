@@ -36,7 +36,7 @@ sqlx = { version = "0.9", default-features = false, features = [
 # Shared
 serde = { version = "1", features = ["derive"] }
 
-# Client-side / hydration + JS interop
+# Client-side / hydration + browser APIs
 # NOTE: cargo-leptos 0.3+ auto-detects the wasm-bindgen version from this
 # project's Cargo.lock and downloads the matching wasm-bindgen CLI, so the
 # crate and the bindgen tool always share the same schema. Keep web-sys

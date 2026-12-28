@@ -69,7 +69,7 @@ a {
   user-select: none;
   will-change: transform;
   // Float above the page content so it can be dragged over the text it
-  // displaces (the text reflows around it via pretext; see interop.js).
+  // displaces (the text reflows around it; see src/flow).
   position: relative;
   z-index: 10;
 
@@ -127,7 +127,7 @@ a {
 
 .intro {
   color: $text-dim;
-  // The pretext text-flow layout (interop.js) positions each line absolutely
+  // The text-flow layout (src/flow) positions each line absolutely
   // within this box and sets its height explicitly. Keep it full-width so the
   // photo has room to displace lines to either side.
   max-width: 100%;
@@ -142,7 +142,7 @@ a {
   margin-inline: auto;
 }
 
-// The PGP public key block (GPG page). Flowed by interop.js like `.intro`. It
+// The PGP public key block (GPG page). Flowed by src/flow like `.intro`. It
 // fills the centered `.gpg` column above; the photo — centered over the page —
 // has symmetric room on both sides to displace the text into.
 .gpg pre {
@@ -151,8 +151,8 @@ a {
   position: relative;
 }
 
-// Individual lines emitted by the pretext-driven flow layout. They are
-// absolutely positioned by interop.js; this just keeps them visually
+// Individual lines emitted by the text-flow layout. They are absolutely
+// positioned by src/flow; this just keeps them visually
 // consistent with the surrounding copy and still text-selectable.
 .flow-line {
   color: $text-dim;

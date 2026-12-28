@@ -73,8 +73,7 @@ async fn main() {
         // JS/WASM bundle is always picked up immediately, while the ETag/304
         // path above keeps unchanged assets cheap. We deliberately do NOT use
         // content-hashed filenames (cargo-leptos `hash-files`), because that
-        // renames the wasm-bindgen JS interop snippets and breaks the WASM
-        // module's import paths (turns the app into a dead static page).
+        // renames the generated JS/WASM files that the HTML shell references.
         .layer(SetResponseHeaderLayer::overriding(
             CACHE_CONTROL,
             HeaderValue::from_static("no-cache"),

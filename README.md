@@ -8,9 +8,9 @@ served with Podman.
 
 - Three tabs: **About** (default), **Blog**, **Projects**
 - Dark-mode theme (dark grey background, white text)
-- Draggable photos (pointer-drag via JS interop)
-- [pretext](https://github.com/chenglou/pretext) text-layout library wired in
-  through `wasm-bindgen` JS interop
+- Draggable photos, certificate icons, and blog images
+- Text that flows around dragged images, laid out by a Rust port of the
+  [Pretext](https://github.com/chenglou/pretext) text-layout library
 - SQLite persistence via SQLx
 - Blog posts rendered from Markdown in Rust, with formatted text flowing around images
 
@@ -21,7 +21,7 @@ served with Podman.
 | Language       | Rust                                    |
 | Web framework  | Leptos 0.8 (SSR + hydration) + Axum     |
 | Database       | SQLite (SQLx)                           |
-| JS interop     | wasm-bindgen                            |
+| Browser APIs   | wasm-bindgen + web-sys                  |
 | Build tool     | cargo-leptos                            |
 | Containerized  | Podman / podman-compose                 |
 
@@ -35,16 +35,17 @@ src/
   models.rs            Blog post, index summary, and rendered HTML types
   db.rs                SQLite pool + schema migration (server-only)
   markdown.rs          Markdown rendering, sanitization, and code highlighting
-  interop.rs           wasm-bindgen bindings (draggable photo + pretext)
+  pretext/             Rust port of Pretext: analysis, measurement, line breaking
+  flow/                Text flow around obstacles, blog Markdown layout, dragging
   components/photo.rs  DraggablePhoto component
   pages/               about.rs (default), blog.rs, projects.rs
 public/
-  js/interop.js        Drag-to-move logic
-  js/pretext.js        Vendored Pretext layout and rich-inline APIs
   assets/me.jpg        Profile photo
+  licenses/pretext.txt Pretext's MIT license (the Rust port is derived from it)
 style/main.scss        Dark-mode theme
-scripts/
-  vendor-pretext.sh    Bundles the real pretext library into public/js/pretext.js
+tests/
+  pretext_parity.rs    Firefox test comparing the Rust port with the JS original
+  fixtures/pretext.js  The original Pretext 0.0.8 bundle (test input only)
 ```
 
 ## Running with Podman
@@ -61,7 +62,7 @@ updates to keep that database.
 
 `/blog` lists posts from SQLite, newest first. `/blog/{slug}` renders a post's
 `body` as Markdown on the server. The parser and sanitizer are server-only Rust
-dependencies; Pretext is the browser's text-layout dependency.
+dependencies; text layout runs in the browser's WASM bundle.
 
 Add a row to `blog_posts` in the configured database, keeping `body` as raw
 Markdown. For example:
@@ -125,11 +126,29 @@ plain. Code retains whitespace, token colors, and wrapping around obstacles.
 Each code block has a Copy button that copies its original text, including
 indentation and line breaks.
 Raw HTML is displayed as text, and unsafe link/image URL
-schemes are removed. The original semantic HTML stays accessible while Pretext
-renders the visible lines, including keyboard focus for links. With JavaScript
-disabled, posts remain readable using their server-rendered HTML.
+schemes are removed. The original semantic HTML stays accessible while the
+Rust layout renders the visible lines, including keyboard focus for links. With
+JavaScript disabled, posts remain readable using their server-rendered HTML.
 
-After changing the Pretext bundle entrypoints, run `scripts/vendor-pretext.sh`
-before building. It bundles the pinned package's regular and rich-inline APIs
-into the existing `public/js/pretext.js` file. The container build does this
-automatically.
+## Tests
+
+Native unit tests cover text analysis, line breaking, rich inline layout, and
+obstacle geometry with a deterministic fake font backend:
+
+```bash
+cargo test --lib --no-default-features --features ssr
+```
+
+`tests/pretext_parity.rs` compares the Rust text engine with the original
+Pretext 0.0.8 JavaScript in headless Firefox, using the browser's real fonts
+and `Intl.Segmenter`. It needs Firefox, geckodriver, and the wasm-bindgen test
+runner matching `Cargo.lock`:
+
+```bash
+cargo install wasm-bindgen-cli --version 0.2.126
+cargo install geckodriver
+GECKODRIVER=$(which geckodriver) cargo test --target wasm32-unknown-unknown \
+  --no-default-features --features hydrate --test pretext_parity
+```
+
+See [docs/pretext-rust.md](docs/pretext-rust.md) for the design of the port.
