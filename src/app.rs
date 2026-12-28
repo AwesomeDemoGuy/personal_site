@@ -55,6 +55,7 @@ pub fn App() -> impl IntoView {
         <Title text="Personal Site"/>
 
         <Router>
+            <NavReset/>
             <div class="app-shell">
                 <Header/>
                 <main class="content">
@@ -70,6 +71,23 @@ pub fn App() -> impl IntoView {
                 <Footer/>
             </div>
         </Router>
+    }
+}
+
+/// Restores dragged photos and figures to their default positions after each
+/// client-side navigation, so a new page never inherits a dragged layout.
+#[component]
+fn NavReset() -> impl IntoView {
+    #[cfg(feature = "hydrate")]
+    {
+        let location = leptos_router::hooks::use_location();
+        Effect::new(move |previous: Option<String>| {
+            let path = location.pathname.get();
+            if previous.is_some() {
+                crate::flow::reset_draggables_next_frame();
+            }
+            path
+        });
     }
 }
 

@@ -11,8 +11,6 @@ use super::geometry::{relative_obstacles, Obstacle, Rect};
 use super::{chips, markdown, text};
 use crate::pretext::browser;
 
-pub const PHOTO_MOVE_EVENT: &str = "photomove";
-
 const FLOW_SELECTOR: &str =
     "p, h1, h2, h3, h4, h5, h6, li, blockquote, .weather-widget span:not(.weather-loading), pre";
 const CHIP_CONTAINER_SELECTOR: &str = ".links, .tech-tags, .about-email, .cert-cards";
@@ -190,14 +188,10 @@ fn run_frame() {
     LAYING_OUT.set(true);
     FLOW.with(|f| {
         let mut f = f.borrow_mut();
-        let moved = !f.pending_moves.is_empty();
         for (el, x, y) in f.pending_moves.drain(..) {
             if el.is_connected() {
                 set_style(&el, "transform", &format!("translate({x}px, {y}px)"));
             }
-        }
-        if moved {
-            let _ = document().dispatch_event(&web_sys::CustomEvent::new(PHOTO_MOVE_EVENT).unwrap());
         }
         let obstacles = Obstacles::measure();
         for block in f.blocks.iter_mut().filter(|b| b.connected()) {
@@ -273,7 +267,6 @@ pub fn setup() {
     });
     let Some(root) = root else { return };
     schedule_scan();
-    listen(&doc, PHOTO_MOVE_EVENT, schedule_all);
 
     let resize_queued = std::rc::Rc::new(Cell::new(false));
     let resize_cb = Closure::<dyn FnMut()>::new({

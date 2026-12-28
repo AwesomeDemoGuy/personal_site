@@ -189,7 +189,7 @@ fn prepare_bodies(state: &mut State, root: &Element) {
             if let Some(o) = &state.observer {
                 o.observe(&figure);
             }
-            crate::interop::make_floating_draggable(figure.unchecked_ref());
+            super::drag::make_floating_draggable(figure.unchecked_ref());
             state.groups.push((group, figure));
         }
         body.set_attribute("data-markdown-init", "1").ok();

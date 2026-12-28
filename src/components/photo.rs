@@ -1,8 +1,7 @@
 use leptos::prelude::*;
 
 /// A photo placed near the top-center of the page that the visitor can drag
-/// around. The drag behavior is implemented in JavaScript and attached via
-/// `wasm-bindgen` interop once the node is mounted in the browser.
+/// around. Dragging is attached once the node is mounted in the browser.
 #[component]
 pub fn DraggablePhoto(
     /// Image source path (served from the `public/assets` dir).
@@ -14,14 +13,13 @@ pub fn DraggablePhoto(
 ) -> impl IntoView {
     let node_ref = NodeRef::<leptos::html::Img>::new();
 
-    // After hydration, hand the element to the JS interop layer so it becomes
-    // draggable. This only runs in the browser (the `hydrate` build).
+    // After hydration, make the photo draggable (`hydrate` build only).
     #[cfg(feature = "hydrate")]
     {
         use leptos::wasm_bindgen::JsCast;
         node_ref.on_load(move |el| {
             let element: web_sys::HtmlElement = el.unchecked_into();
-            crate::interop::make_draggable(&element);
+            crate::flow::drag::make_draggable(&element);
         });
     }
 

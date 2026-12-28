@@ -455,7 +455,7 @@ fn CertificatesSection() -> impl IntoView {
                                 icon_ref.on_load(move |el| {
                                     let element: web_sys::HtmlElement =
                                         el.unchecked_into();
-                                    crate::interop::make_floating_draggable(&element);
+                                    crate::flow::drag::make_floating_draggable(&element);
                                 });
                             }
                             view! {

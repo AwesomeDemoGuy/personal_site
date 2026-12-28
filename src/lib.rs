@@ -1,7 +1,6 @@
 pub mod app;
 pub mod components;
 pub mod flow;
-pub mod interop;
 pub mod pages;
 pub mod pretext;
 
