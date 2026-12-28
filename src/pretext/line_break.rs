@@ -283,12 +283,15 @@ impl Prepared {
 
     fn grapheme_slice(&self, i: usize, from: usize, to: Option<usize>) -> &str {
         let s = &self.segments[i];
+        &s[self.grapheme_offset(i, from)..to.map_or(s.len(), |t| self.grapheme_offset(i, t))]
+    }
+
+    /// Byte offset of grapheme `g` within segment `i`.
+    pub fn grapheme_offset(&self, i: usize, g: usize) -> usize {
+        let s = &self.segments[i];
         match &self.breakable[i] {
-            Some(b) => &s[b.bounds[from]..to.map_or(s.len(), |t| b.bounds[t])],
-            None => {
-                let at = |g: usize| s.char_indices().nth(g).map_or(s.len(), |c| c.0);
-                &s[at(from)..to.map_or(s.len(), at)]
-            }
+            Some(b) => b.bounds.get(g).copied().unwrap_or(s.len()),
+            None => s.char_indices().nth(g).map_or(s.len(), |c| c.0),
         }
     }
 
