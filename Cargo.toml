@@ -43,8 +43,28 @@ serde = { version = "1", features = ["derive"] }
 # in lockstep with wasm-bindgen (the matching web-sys patch pins
 # the exact wasm-bindgen version), which Cargo resolves automatically.
 wasm-bindgen = { version = "0.2", optional = true }
-web-sys = { version = "0.3", features = ["HtmlElement", "Element"], optional = true }
+js-sys = { version = "0.3", optional = true }
+web-sys = { version = "0.3", features = [
+    "AddEventListenerOptions", "CanvasRenderingContext2d", "CharacterData", "Clipboard",
+    "Comment", "CssStyleDeclaration", "CustomEvent", "Document", "DocumentFragment",
+    "DomRect", "DomStringMap", "DomTokenList", "Element", "Event", "EventTarget",
+    "FocusOptions", "FontFaceSet", "HtmlCanvasElement", "HtmlCollection", "HtmlDocument",
+    "HtmlElement", "HtmlImageElement", "HtmlTextAreaElement", "MouseEvent",
+    "MutationObserver", "MutationObserverInit", "MutationRecord", "Navigator", "Node",
+    "NodeFilter", "NodeList", "OffscreenCanvas", "OffscreenCanvasRenderingContext2d",
+    "Performance", "PointerEvent", "Range", "ResizeObserver", "ScrollIntoViewOptions",
+    "ScrollLogicalPosition", "Selection", "Text", "TextMetrics", "Touch", "TouchEvent",
+    "TouchList", "TreeWalker", "Window",
+], optional = true }
 console_error_panic_hook = { version = "0.1", optional = true }
+
+# Unicode properties used by the Pretext text analysis port (src/pretext).
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category", "emoji"] }
+unicode-script = "0.5"
+
+[dev-dependencies]
+unicode-segmentation = "1"
+wasm-bindgen-test = "0.3"
 
 [features]
 default = ["ssr"]
@@ -52,6 +72,7 @@ hydrate = [
     "leptos/hydrate",
     "dep:console_error_panic_hook",
     "dep:wasm-bindgen",
+    "dep:js-sys",
     "dep:web-sys",
 ]
 ssr = [

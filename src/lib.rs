@@ -2,6 +2,7 @@ pub mod app;
 pub mod components;
 pub mod interop;
 pub mod pages;
+pub mod pretext;
 
 #[cfg(feature = "ssr")]
 pub mod db;
