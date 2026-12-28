@@ -1,5 +1,6 @@
 //! Rust port of the parts of [Pretext](https://github.com/chenglou/pretext)
-//! 0.0.8 (MIT, Cheng Lou) used by this site: text preparation, line breaking,
+//! 0.0.8 (MIT, Copyright (c) 2026 Pretext contributors; see
+//! `public/licenses/pretext.txt`) used by this site: text preparation, line breaking,
 //! line materialization, natural width, and rich inline layout. Bidi metadata
 //! and the unused public APIs are omitted; neither affects these results.
 //!
